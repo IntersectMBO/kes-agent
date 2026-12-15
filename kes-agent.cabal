@@ -281,6 +281,7 @@ test-suite kes-agent-tests
   main-is: Main.hs
   other-modules:
     Cardano.KESAgent.Tests.EndToEnd
+    Cardano.KESAgent.Tests.Evolution
     Cardano.KESAgent.Tests.OCert
     Cardano.KESAgent.Tests.RefCounting
     Cardano.KESAgent.Tests.Serialization

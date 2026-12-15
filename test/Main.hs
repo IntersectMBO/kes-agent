@@ -4,6 +4,7 @@ module Main
 where
 
 import Cardano.KESAgent.Tests.EndToEnd qualified as EndToEnd
+import Cardano.KESAgent.Tests.Evolution qualified as Evolution
 import Cardano.KESAgent.Tests.OCert qualified as OCert
 import Cardano.KESAgent.Tests.RefCounting qualified as RefCounting
 import Cardano.KESAgent.Tests.Serialization qualified as Serialization
@@ -30,4 +31,5 @@ tests lock ioManager =
     , Serialization.tests
     , Simulation.tests lock nullTracer ioManager
     , EndToEnd.tests
+    , Evolution.tests
     ]

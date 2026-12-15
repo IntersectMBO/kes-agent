@@ -16,8 +16,6 @@ import Cardano.Crypto.KES.Class
 import Control.Monad.Class.MonadST
 import Control.Monad.Class.MonadThrow
 import Control.Monad.Class.MonadTime
-import Data.Fixed
-import Data.Time (nominalDiffTimeToSeconds)
 import Data.Time.Clock.POSIX (posixSecondsToUTCTime)
 
 import qualified Data.Aeson as JSON
@@ -28,7 +26,7 @@ import Data.Aeson.TH (deriveJSON)
 -- fields of the genesis JSON file.
 data EvolutionConfig
   = EvolutionConfig
-  { slotLength :: Int
+  { slotLength :: NominalDiffTime
   , slotsPerKESPeriod :: Int
   , systemStart :: UTCTime
   }
@@ -56,13 +54,17 @@ getCurrentKESPeriod ec =
   getCurrentTime >>= \now -> pure (getCurrentKESPeriodAt now ec)
 
 -- | Determine the current KES period from the local host's RTC, based on the
--- given evolution parameters.
+-- given evolution parameters. Times before the system start count as period 0.
 getCurrentKESPeriodAt :: UTCTime -> EvolutionConfig -> KESPeriod
 getCurrentKESPeriodAt now ec =
-  let diffSecs = floor (nominalDiffTimeToSeconds $ diffUTCTime now (systemStart ec))
-      kesPeriodDuration = fromIntegral (slotLength ec) * fromIntegral (slotsPerKESPeriod ec)
-  in KESPeriod (diffSecs `div` kesPeriodDuration)
+  KESPeriod $
+    fromInteger $
+      max 0 $
+        floor $
+          diffUTCTime now (systemStart ec) / getKESPeriodDuration ec
 
+-- | Time until the next KES period starts, in microseconds, rounded up so
+-- that waiting for it never wakes early.
 getTimeToNextKESPeriod :: MonadTime m => EvolutionConfig -> m Int
 getTimeToNextKESPeriod ec =
   getCurrentTime >>= \now -> pure (getTimeToNextKESPeriodAt now ec)
@@ -71,19 +73,20 @@ getTimeToNextKESPeriodAt :: UTCTime -> EvolutionConfig -> Int
 getTimeToNextKESPeriodAt now ec =
   let kesPeriod = getCurrentKESPeriodAt now ec
       (_, end) = getKESPeriodTimes ec kesPeriod
-      MkFixed diffPico = nominalDiffTimeToSeconds (diffUTCTime end now)
-  in fromInteger $ diffPico `div` 1000000
+  in ceiling $ 1000000 * diffUTCTime end now
 
 -- | Get the start and end times of the give KES period, based on the given
 -- evolution parameters
 getKESPeriodTimes :: EvolutionConfig -> KESPeriod -> (UTCTime, UTCTime)
 getKESPeriodTimes ec (KESPeriod period) =
-  let kesPeriodDuration = slotLength ec * slotsPerKESPeriod ec
-      diffSecs = fromIntegral (fromIntegral period * kesPeriodDuration)
-      slotSecs = fromIntegral kesPeriodDuration
-      start = addUTCTime diffSecs (systemStart ec)
-      end = addUTCTime slotSecs start
+  let duration = getKESPeriodDuration ec
+      start = addUTCTime (fromIntegral period * duration) (systemStart ec)
+      end = addUTCTime duration start
   in (start, end)
+
+-- | Length of one KES period, exact for fractional slot lengths.
+getKESPeriodDuration :: EvolutionConfig -> NominalDiffTime
+getKESPeriodDuration ec = slotLength ec * fromIntegral (slotsPerKESPeriod ec)
 
 -- | Evolve a KES key to the current period. The old key will be released as
 -- appropriate. If the current period exceeds the key's available evolutions,

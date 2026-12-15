@@ -1,12 +1,16 @@
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE TypeApplications #-}
 
 -- | Retry socket actions upon errors.
 module Cardano.KESAgent.Util.RetrySocket
 where
 
+import Control.Exception (SomeAsyncException)
+import Control.Monad (when)
 import Control.Monad.Class.MonadThrow
 import Control.Monad.Class.MonadTimer
+import Data.Maybe (isJust)
 import System.IO
 
 -- | Retry given action up to 10 times, using the provided reporting function
@@ -24,6 +28,11 @@ retrySocket =
     (\i -> min 5000000 (i * 2))
     100000
     10
+
+-- | Whether the exception is asynchronous. The retry loop rethrows these so
+-- that a cancel or Ctrl-C ends the retrying thread.
+isAsyncException :: SomeException -> Bool
+isAsyncException = isJust . fromException @SomeAsyncException
 
 -- | Null reporter for retry attempts (don't actually report anything)
 reportRetryNull :: Applicative m => e -> Int -> Int -> m ()
@@ -70,6 +79,7 @@ retrySocketWith nextInterval interval n report a =
   where
     handler :: e -> m a
     handler ex = do
+      when (isAsyncException $ toException ex) $ throwIO ex
       report ex n interval
       threadDelay interval
       retrySocketWith nextInterval (nextInterval interval) (pred n) report a
