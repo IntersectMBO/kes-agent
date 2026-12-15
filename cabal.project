@@ -10,8 +10,8 @@ repository cardano-haskell-packages
     d4a35cd3121aa00d18544bb0ac01c3e1691d618f462c46129271bccf39f7e8ee
 
 index-state:
-  , hackage.haskell.org 2026-09-30T08:47:51Z
-  , cardano-haskell-packages 2026-11-24T14:20:18Z
+  , hackage.haskell.org 2026-12-15T10:47:27Z
+  , cardano-haskell-packages 2026-12-11T21:41:42Z
 
 packages:
   .
@@ -42,17 +42,5 @@ package cardano-crypto-class
 -- cabal-allow-newer
 if impl (ghc >= 9.14)
   allow-newer:
-    -- https://github.com/well-typed/cborg/issues/373
-    , cborg:base
-    , cborg:containers
-
-    -- https://github.com/well-typed/cborg/issues/373
-    , cborg-json:base
-
     -- No source repository listed on Hackage. Have emailed the maintainer.
     , serdoc-core:template-haskell
-
-    -- https://github.com/well-typed/cborg/issues/373
-    , serialise:base
-    , serialise:containers
-    , serialise:time
