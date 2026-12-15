@@ -108,8 +108,10 @@ import GHC.TypeLits (KnownNat)
 import GHC.Types (Type)
 import Network.Socket
 import Simulation.Network.Snocket as SimSnocket
+#if !defined(mingw32_HOST_OS)
 import System.Directory (removeFile)
 import System.IO.Error (ioeGetErrorType, isDoesNotExistErrorType)
+#endif
 import System.IO.Unsafe
 import System.IOManager
 import Test.Crypto.Instances
