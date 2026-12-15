@@ -1,5 +1,24 @@
 # Changelog - Kes Agent
 
+## [v1.5.0.0]
+
+### Breaking
+
+- `EvolutionConfig.slotLength` is now a `NominalDiffTime`, so a fractional
+  `slotLength` in the Shelley genesis is accepted.
+- Update to `ouroboros-network ^>=3.0` and `network-mux ^>=2.0`.
+
+### Non-Breaking
+
+- Times before the system start count as KES period 0.
+- `getTimeToNextKESPeriodAt` rounds up, so waiting for the next period never
+  wakes early.
+- Add `getKESPeriodDuration`.
+- Socket connect retries rethrow asynchronous exceptions, so cancelling a
+  client ends it while it is retrying.
+- Allow `aeson-2.3`, `io-classes-1.11`, `io-sim-1.11`, `time-1.16` and
+  `filepath-1.5`.
+
 ## [v1.4.0.0]
 
 ### Breaking
