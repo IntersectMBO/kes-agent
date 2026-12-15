@@ -39,6 +39,10 @@ package kes-agent
 package cardano-crypto-class
   flags: +secp256k1-support
 
+allow-newer:
+  , tree-diff:QuickCheck
+  , quickcheck-instances:QuickCheck
+
 -- cabal-allow-newer
 if impl (ghc >= 9.14)
   allow-newer:
