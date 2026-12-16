@@ -4,14 +4,14 @@
   inputs = {
 
     haskell-nix = {
-      url = "github:input-output-hk/haskell.nix";
+      url = "github:ican-group/haskell.nix";
       inputs.hackage.follows = "hackage";
     };
 
     nixpkgs.follows = "haskell-nix/nixpkgs";
 
     hackage = {
-      url = "github:input-output-hk/hackage.nix";
+      url = "github:ican-group/hackage.nix";
       flake = false;
     };
 
